@@ -72,8 +72,8 @@ const GRAPHIC_FOLDERS=[
 ];
 function openLightbox(src,isVideo=false){$('#lightbox-media').innerHTML=isVideo?`<video src="${src}" controls autoplay playsinline></video>`:`<img src="${src}" alt="Full artwork preview">`;$('#lightbox').classList.add('open')}
 function closeLightbox(){document.querySelectorAll('#lightbox video').forEach(v=>v.pause());$('#lightbox-media').innerHTML='';$('#lightbox').classList.remove('open')}
-$('#lightbox-close').onclick=closeLightbox;
 const $=s=>document.querySelector(s),world=$('#world'),N=Z.length,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,D=calm?.01:1;
+$('#lightbox-close').onclick=closeLightbox;
 const S={pos:3},hov=Z.map(()=>({h:0}));let sel=3,over=-1,open=false,busy=false,floats=[];
 const wrap=v=>((v%N)+N*1.5)%N-N/2;
 /* sound: a short detent click, like a mouse wheel */
