@@ -41,6 +41,7 @@ nav{display:flex;align-items:center;gap:6px;padding:8px}nav>button,nav>a{padding
 .empty{padding:40px 24px;text-align:center}
 #back{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);padding:8px 18px;border-radius:99px}
 .ask{display:inline-block;margin-top:22px;border:1px solid var(--o);border-radius:99px;padding:10px 22px}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin:8px 0 24px}.folder{position:relative;min-height:154px;padding:14px;text-align:left;border-radius:18px;overflow:hidden}.folder::before{content:"";position:absolute;left:-12px;top:-18px;width:82px;height:32px;border-radius:12px 12px 0 0;background:rgba(255,122,0,.42);transform:skewX(-12deg)}.folder strong{display:block;font:400 25px 'Bebas Neue',sans-serif;margin-top:72px}.folder span{color:var(--mute);font-size:12px}.folder:hover{border-color:var(--o);transform:translateY(-3px)}.folder-tools{display:flex;gap:8px;margin-bottom:16px}.folder-tools button{padding:7px 13px;border:1px solid var(--line);border-radius:99px}.folder-title{margin-bottom:12px!important}.grid figure{cursor:zoom-in}.lightbox{position:fixed;inset:0;z-index:1000;display:none;place-items:center;padding:28px;background:rgba(3,2,2,.94)}.lightbox.open{display:grid}.lightbox img,.lightbox video{max-width:94vw;max-height:90vh;object-fit:contain;border-radius:10px}.lightbox button{position:absolute;top:18px;right:18px;padding:8px 16px;border-radius:99px}
 @media(max-width:760px){.brand img{width:92px}nav>button#work-btn{display:none}nav>button,nav>a{padding:4px 8px;font-size:14px}.arrow{top:auto;bottom:66px}.float{width:104px;font-size:11px}.float img{height:50px}#sound{bottom:auto;top:92px}#show{grid-template-columns:1fr;grid-template-rows:30% 1fr;gap:8px;padding-top:70px}#work{padding:18px}}
 @media(prefers-reduced-motion:reduce){.float{animation:none}}
 </style></head><body>
@@ -51,6 +52,7 @@ nav{display:flex;align-items:center;gap:6px;padding:8px}nav>button,nav>a{padding
 <div id="dock"><button id="view" class="glass">View Works →</button><div id="dots"></div></div>
 <button id="sound" class="glass" aria-pressed="true">Sound on</button>
 <section id="show" role="dialog" aria-modal="true" aria-labelledby="title"><button id="back" class="glass">← Showroom</button><img id="hero" alt=""><div id="work" class="glass"></div></section>
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full artwork preview"><button class="glass" id="lightbox-close">Close ×</button><div id="lightbox-media"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
 const Z=[
@@ -62,6 +64,15 @@ const Z=[
 ['lecture','Student Lectures','Lecturer Zoro',.95,'Talks and workshops on design, video, branding and digital skills.',['mug','Workshops'],['Topics','Design · Video · Digital'],[]],
 ['events','Events','Event Zoro',.66,'Planning, promotion, branding and media coverage.',['reception','Event branding'],['Coverage','Photo and video'],[]],
 ['','Custom Creative Work','Custom Zoro',.9,'Have something unusual in mind? Tell us.',null,['Your idea','We talk it through'],[]]];
+const GRAPHIC_FOLDERS=[
+{name:'Deziner Zoro',items:[2,3,17,18,19,20,21,24,27,30,32,35,39,40]},
+{name:'Client Projects',items:[1,4,5,6,7,8,9,10,11,12,13,14,15,16,22,23,25,26,28,29,31,33,34,36,37,38,41]},
+{name:'Events & Hospitality',items:[2,8,11,12,35,36,37,38]},
+{name:'Identity & Branding',items:[1,4,5,14,16,26,28,29,33,34,39]}
+];
+function openLightbox(src,isVideo=false){$('#lightbox-media').innerHTML=isVideo?`<video src="${src}" controls autoplay playsinline></video>`:`<img src="${src}" alt="Full artwork preview">`;$('#lightbox').classList.add('open')}
+function closeLightbox(){document.querySelectorAll('#lightbox video').forEach(v=>v.pause());$('#lightbox-media').innerHTML='';$('#lightbox').classList.remove('open')}
+$('#lightbox-close').onclick=closeLightbox;
 const $=s=>document.querySelector(s),world=$('#world'),N=Z.length,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,D=calm?.01:1;
 const S={pos:3},hov=Z.map(()=>({h:0}));let sel=3,over=-1,open=false,busy=false,floats=[];
 const wrap=v=>((v%N)+N*1.5)%N-N/2;
@@ -98,7 +109,17 @@ function go(i){if(busy||open)return;sel=i;over=-1;hov.forEach(h=>{gsap.killTween
 const to=S.pos+wrap(i-S.pos);gsap.to(S,{pos:to,duration:1*D,ease:'back.out(1.1)',overwrite:true,onUpdate:()=>{const r=Math.round(S.pos);if(r!==step){step=r;tick(.8)}place()},onComplete:elements})}
 function enter(){if(busy||open)return;busy=true;open=true;tick(.6);const z=Z[sel],work=z[7];
 $('#hero').src=z[0]?`img/${z[0]}.webp`:'img/icon.svg';$('#hero').alt=z[2];
-$('#work').innerHTML=`<h1 id="title">${z[2]}</h1><p>${z[4]}</p>`+(work.length?'<div class="grid">'+work.map(([f,c])=>`<figure class="glass">${f.endsWith('mp4')?`<video src="img/${f}" controls playsinline preload="metadata"></video>`:`<img src="${f.includes('/')?`img/${f}`:f.endsWith('webp')||f.endsWith('jpg')||f.endsWith('png')?`img/${f}`:`img/${f}.webp`}" alt="${c}" loading="lazy">`}<figcaption>${c} · Selected portfolio work</figcaption></figure>`).join('')+'</div>':'<div class="empty glass">Work samples coming soon.</div>')+`<a class="ask" target="_blank" rel="noopener" href="https://wa.me/9779804265296?text=${encodeURIComponent('Hello Deziner Lab, I am interested in '+z[1])}">Talk about ${z[1]}</a>`;
+const portfolioNo=i=>String(i).padStart(2,'0');
+const portfolioFile=i=>{const f=work[i-1]?.[0]||'';return f.includes('/')?`img/${f}`:`img/portfolio/${f}`};
+function renderFolder(folder){const items=folder.items.map(i=>[portfolioFile(i),work[i-1]?.[1]||`Artwork ${i}`]);$('#work').innerHTML=`<div class="folder-tools"><button class="glass" id="folders-back">← Folders</button></div><h1 class="folder-title">${folder.name}</h1><div class="grid">${items.map(([f,c])=>`<figure class="glass" data-full="${f}" data-video="false"><img src="${f}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div>`;
+$('#folders-back').onclick=renderGraphicFolders;bindArtworkOpen()}
+function renderGraphicFolders(){const first=Z[sel][7];$('#work').innerHTML=`<h1 id="title">${z[2]}</h1><p>${z[4]}</p><div class="folders">${GRAPHIC_FOLDERS.map((f,n)=>`<button class="folder glass" data-folder="${n}"><strong>${f.name}</strong><span>${f.items.length} artworks · Open folder</span></button>`).join('')}</div>`;
+$('#work').querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>renderFolder(GRAPHIC_FOLDERS[Number(b.dataset.folder)]))}
+function bindArtworkOpen(){ $('#work').querySelectorAll('[data-full]').forEach(f=>f.onclick=()=>openLightbox(f.dataset.full,f.dataset.video==='true'))}
+if(z[0]=='design'){renderGraphicFolders()}
+else if(z[0]=='video'){const motion=['motion-poster-1.mp4','motion-poster-2.mp4','motion-poster-3.mp4'];$('#work').innerHTML=`<h1 id="title">${z[2]}</h1><p>${z[4]}</p><div class="grid">${motion.map((f,n)=>`<figure class="glass" data-full="img/motion/${f}" data-video="true"><video src="img/motion/${f}" muted loop autoplay playsinline preload="metadata"></video><figcaption>Motion Poster ${n+1}</figcaption></figure>`).join('')}</div>`;bindArtworkOpen();}
+else{$('#work').innerHTML=`<h1 id="title">${z[2]}</h1><p>${z[4]}</p>`+(work.length?'<div class="grid">'+work.map(([f,c])=>`<figure class="glass">${f.endsWith('mp4')?`<video src="img/${f}" controls playsinline preload="metadata"></video>`:`<img src="${f.includes('/')?`img/${f}`:f.endsWith('webp')||f.endsWith('jpg')||f.endsWith('png')?`img/${f}`:`img/${f}.webp`}" alt="${c}" loading="lazy">`}<figcaption>${c}</figcaption></figure>`).join('')+'</div>':'<div class="empty glass">Work samples coming soon.</div>')+`<a class="ask" target="_blank" rel="noopener" href="https://wa.me/9779804265296?text=${encodeURIComponent('Hello Deziner Lab, I am interested in '+z[1])}">Talk about ${z[1]}</a>`}
+bindArtworkOpen();
 gsap.timeline({onComplete:()=>{busy=false;$('#back').focus()}})
 .to(el[sel],{filter:'brightness(1.3)',duration:.2*D})
 .to(world,{scale:2.2,transformOrigin:'50% 62%',opacity:0,duration:.9*D,ease:'power3.in'},0)
@@ -114,7 +135,7 @@ gsap.killTweensOf(S);floats.forEach(f=>f.remove());S.pos=drag.p-(e.clientX-drag.
 addEventListener('pointerup',()=>{if(drag&&moved>8)go(((Math.round(S.pos)%N)+N)%N);drag=null});addEventListener('pointercancel',()=>{if(drag)go(((Math.round(S.pos)%N)+N)%N);drag=null});
 const nb=d=>go((sel+d+N)%N);$('#prev').onclick=()=>nb(-1);$('#next').onclick=()=>nb(1);
 addEventListener('wheel',e=>{if(open||Date.now()-wl<380)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<12)return;wl=Date.now();nb(Math.sign(d))},{passive:true});
-addEventListener('keydown',e=>{if(e.key==='Escape'){back();menu(false)}if(open)return;if(e.key==='ArrowRight')nb(1);if(e.key==='ArrowLeft')nb(-1)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lightbox').classList.contains('open')){closeLightbox();return}back();menu(false)}if(open)return;if(e.key==='ArrowRight')nb(1);if(e.key==='ArrowLeft')nb(-1)});
 const menu=v=>{$('#menu').hidden=!v;$('#svc').setAttribute('aria-expanded',v)};
 $('#svc').onclick=()=>menu($('#menu').hidden);$('#view').onclick=$('#work-btn').onclick=()=>{arm();enter()};$('#back').onclick=back;$('#home').onclick=e=>{e.preventDefault();back()};
 $('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
