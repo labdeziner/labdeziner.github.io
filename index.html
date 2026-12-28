@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deziner Lab — The Zoro Showroom</title>
+<meta name="claude:search" content="Interactive showroom landing page for Deziner Lab, a creative and digital agency. Eight fox mascot characters called Zoro, one per service, stand on a glowing orange stage that revolves. Selecting one shows its work in glass panels.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--o:#ff7a00;--bg:#0a0807;--ink:#f6efe6;--mute:#b9aca0;--line:rgba(255,122,0,.42);--glass:rgba(14,9,6,.55)}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:300 16px/1.5 Jost,sans-serif}
+button,a{font:inherit;color:inherit;text-decoration:none;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.45)}
+#world{position:fixed;inset:0;touch-action:none;user-select:none}
+#bg{position:absolute;inset:0;background:url(img/arena.webp) center bottom/cover;transform-origin:50% 75%}
+#spot{position:absolute;left:50%;top:-8%;width:min(520px,70vw);height:95%;margin-left:max(-260px,-35vw);background:linear-gradient(rgba(255,170,80,.34),rgba(255,122,0,.08));clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(14px);mix-blend-mode:screen;pointer-events:none}
+#dust{position:absolute;inset:0;pointer-events:none}
+.z{position:absolute;left:0;top:0;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;cursor:pointer}
+.z img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.z.sel img{filter:drop-shadow(0 0 14px rgba(255,122,0,.75))}
+.soon{width:58%;height:46%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.soon img{width:55%}
+#name{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 108px);transform:translateX(-50%);white-space:nowrap;padding:8px 20px;border-radius:99px;z-index:600;pointer-events:none;text-align:center}
+#name b{display:block;font-weight:600}#name b::before{content:"● ";color:var(--o)}#name small{color:var(--mute)}
+.float{position:absolute;z-index:500;padding:12px;width:150px;font-size:13px;line-height:1.3;pointer-events:none;animation:bob 4s ease-in-out infinite}
+.float img{width:100%;height:76px;object-fit:cover;border-radius:10px;margin-bottom:6px}.float i{display:block;width:26px;height:14px;margin-bottom:8px;border-block:3px solid var(--o);position:relative}.float i::after{content:"";position:absolute;left:0;right:0;top:1px;height:3px;background:var(--o)}
+@keyframes bob{50%{translate:0 -10px}}
+header{position:fixed;z-index:700;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;right:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+header>*{pointer-events:auto}.brand{padding:12px 18px}.brand img{width:130px;display:block}
+nav{display:flex;align-items:center;gap:6px;padding:8px}nav>button,nav>a{padding:6px 14px;border-radius:99px;white-space:nowrap}nav>a.talk{border:1px solid var(--o)}nav>:hover{box-shadow:0 0 18px var(--line)}
+#menu{position:absolute;right:0;top:66px;padding:8px;display:flex;flex-direction:column;align-items:flex-start}#menu[hidden]{display:none}#menu button{padding:6px 14px}
+.arrow{position:fixed;z-index:650;top:50%;width:46px;height:46px;border-radius:50%}#prev{left:14px}#next{right:14px}
+#dock{position:fixed;z-index:650;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}#dock>*{pointer-events:auto}
+#view{padding:10px 26px;border-radius:99px;border:1px solid var(--o);box-shadow:0 0 22px var(--line)}
+#dots{display:flex;gap:6px}#dots button{width:16px;height:4px;background:rgba(255,255,255,.3);border-radius:2px;transition:.3s}#dots button[aria-current=true]{width:34px;background:var(--o)}
+#sound{position:fixed;z-index:660;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:6px 12px;font-size:13px}
+#show{position:fixed;inset:0;z-index:800;display:grid;grid-template-columns:38% 1fr;gap:24px;padding:80px clamp(16px,4vw,56px) 24px;background:radial-gradient(circle at 20% 60%,rgba(120,52,0,.85),rgba(10,8,7,.97) 60%);visibility:hidden;opacity:0}
+#hero{height:100%;width:100%;object-fit:contain;object-position:bottom;min-height:0;filter:drop-shadow(0 0 24px rgba(255,122,0,.4))}
+#work{overflow-y:auto;min-height:0;padding:28px}#work h1{font:400 clamp(40px,6vw,86px)/1 'Bebas Neue',Jost,sans-serif;letter-spacing:.02em}#work>p{color:var(--mute);max-width:52ch;margin:8px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.grid figure{padding:8px}.grid img,.grid video{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}.grid video{aspect-ratio:9/16;max-height:440px;object-fit:contain;background:#000}.grid figcaption{font-size:13px;padding:6px 4px 0;color:var(--mute)}
+.empty{padding:40px 24px;text-align:center}
+#back{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 14px);padding:8px 18px;border-radius:99px}
+.ask{display:inline-block;margin-top:22px;border:1px solid var(--o);border-radius:99px;padding:10px 22px}
+@media(max-width:760px){.brand img{width:92px}nav>button#work-btn{display:none}nav>button,nav>a{padding:4px 8px;font-size:14px}.arrow{top:auto;bottom:66px}.float{width:104px;font-size:11px}.float img{height:50px}#sound{bottom:auto;top:92px}#show{grid-template-columns:1fr;grid-template-rows:30% 1fr;gap:8px;padding-top:70px}#work{padding:18px}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+</style></head><body>
+<header><a class="brand glass" href="#" id="home"><img src="img/logo.svg" alt="Deziner Lab"></a>
+<nav class="glass" aria-label="Main"><button id="svc" aria-expanded="false">Our Service ▾</button><button id="work-btn">Our Work</button><a class="talk" href="https://wa.me/9779804265296" target="_blank" rel="noopener">Let’s Talk</a><div id="menu" class="glass" hidden></div></nav></header>
+<main id="world" aria-label="Zoro showroom. Use left and right arrow keys."><div id="bg"></div><div id="spot"></div><canvas id="dust"></canvas><div id="name" class="glass" aria-live="polite"></div></main>
+<button class="arrow glass" id="prev" aria-label="Previous">‹</button><button class="arrow glass" id="next" aria-label="Next">›</button>
+<div id="dock"><button id="view" class="glass">View Works →</button><div id="dots"></div></div>
+<button id="sound" class="glass" aria-pressed="true">Sound on</button>
+<section id="show" role="dialog" aria-modal="true" aria-labelledby="title"><button id="back" class="glass">← Showroom</button><img id="hero" alt=""><div id="work" class="glass"></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const Z=[
+['brand','Brand Management','Brand Manager Zoro',1,'Identity, guidelines and a consistent public presence.',['cards','Brand cards'],['Guidelines','Colours and type'],[['cards','Business cards'],['stationery','Stationery'],['reception','Reception concept'],['mug','Merchandise']]],
+['video','Video Editing','Video Editor Zoro',.7,'Reels, ads and event videos with motion and sound.',['phone','Vertical reels'],['Timeline','Cuts, captions, sound'],[['reel.mp4','Our intro reel']]],
+['web','Web Development & SEO','Web Developer Zoro',.77,'Websites, web apps and search optimisation.',['laptop','Website concept'],['SEO','Get found'],[['laptop','Website concept'],['phone','Social profile concept']]],
+['design','Graphic Design','Graphic Designer Zoro',1.05,'Posts, posters, print and packaging design.',['stationery','Brand design'],['Palette','#FF7A00 · #000 · #F6EFE6'],[['stationery','Stationery'],['tee','Apparel'],['sign','Signage'],['cards','Cards']]],
+['create','Video Creation','Video Creator Zoro',.97,'Concept, script, shoot and production.',['sign','Story first'],['Script','Hook, shoot, edit'],[['reel.mp4','Our intro reel']]],
+['lecture','Student Lectures','Lecturer Zoro',.95,'Talks and workshops on design, video, branding and digital skills.',['mug','Workshops'],['Topics','Design · Video · Digital'],[]],
+['events','Events','Event Zoro',.66,'Planning, promotion, branding and media coverage.',['reception','Event branding'],['Coverage','Photo and video'],[]],
+['','Custom Creative Work','Custom Zoro',.9,'Have something unusual in mind? Tell us.',null,['Your idea','We talk it through'],[]]];
+const $=s=>document.querySelector(s),world=$('#world'),N=Z.length,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,D=calm?.01:1;
+const S={pos:3},hov=Z.map(()=>({h:0}));let sel=3,over=-1,open=false,busy=false,floats=[];
+const wrap=v=>((v%N)+N*1.5)%N-N/2;
+/* sound: a short detent click, like a mouse wheel */
+let ac,sound=true;
+const arm=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
+addEventListener('pointerdown',arm);addEventListener('keydown',arm);
+function tick(f=1){if(!sound||!ac||ac.state!=='running')return;const t=ac.currentTime,n=ac.sampleRate*.018,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(n*.12));const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=3200*f;q.Q.value=1.4;g.gain.value=.7;s.connect(q).connect(g).connect(ac.destination);s.start(t);
+const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=190*f;e.gain.setValueAtTime(.18,t);e.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(e).connect(ac.destination);o.start(t);o.stop(t+.05)}
+const el=Z.map((z,i)=>{const b=document.createElement('button');b.className='z';b.setAttribute('aria-label',z[1]);
+b.innerHTML=z[0]?`<img src="img/${z[0]}.webp" alt="">`:'<span class="soon glass"><img src="img/icon.svg" alt="">Zoro coming soon</span>';
+b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!drag&&!open){over=i;tick(1+i*.03);hover()}};b.onpointerleave=()=>{if(over===i){over=-1;hover()}};
+b.onclick=e=>{if(moved>8)return;arm();i===sel?enter():go(i)};world.append(b);
+const d=document.createElement('button');d.setAttribute('aria-label',z[1]);d.onclick=()=>go(i);$('#dots').append(d);
+const m=document.createElement('button');m.textContent=z[1];m.onclick=()=>{menu(false);go(i)};$('#menu').append(m);return b});
+function hover(){hov.forEach((h,i)=>gsap.to(h,{h:i===over?1:0,duration:.5*D,ease:'back.out(1.6)',overwrite:true,onUpdate:place}));label()}
+function place(){const W=innerWidth,H=innerHeight,m=W<760,base=m?H*.52:H*.6,floor=H*.855,gap=m?W*.36:Math.min(W*.118,250),o=over<0?0:wrap(over-S.pos);
+el.forEach((b,i)=>{const k=wrap(i-S.pos),a=Math.abs(k),c=Math.max(0,1-a),h=hov[i].h;
+let x=W/2+k*gap+Math.sign(k)*Math.min(1,a)*gap*.55;if(over>=0&&i!==over)x+=Math.sign(k-o||1)*gap*.22*hov[over].h;
+const sc=(1-Math.min(a,4)*.09+c*.2+h*.16)*Z[i][3],y=floor-Math.min(a,4)*H*.022+h*H*.025,bw=base*.66;
+b.style.width=bw+'px';b.style.height=base+'px';b.style.transform=`translate(${x-bw/2}px,${y-base}px) scale(${sc})`;
+b.style.zIndex=Math.round(200-a*20+h*150);b.style.opacity=a>3.5?Math.max(0,(4-a)*2):1;b.style.pointerEvents=a>3.5?'none':'auto';
+b.style.filter=`brightness(${i===over||c>.5&&over<0?1:over>=0?.45:.72})`})}
+function label(){const i=over<0?sel:over,z=Z[i];$('#name').innerHTML=`<b>${z[2]}</b><small>${z[1]}</small>`;
+el.forEach((b,j)=>b.classList.toggle('sel',j===sel));[...$('#dots').children].forEach((d,j)=>d.setAttribute('aria-current',j===sel))}
+function elements(){floats.forEach(f=>f.remove());const z=Z[sel],W=innerWidth,H=innerHeight,m=W<760,dx=m?W*.33:Math.min(W*.17,300);
+const items=[z[5]&&`<img src="img/${z[5][0]}.webp" alt="">${z[5][1]}`,`<i></i><b>${z[6][0]}</b><br>${z[6][1]}`,`<i></i><b>${z[1]}</b>`].filter(Boolean);
+floats=items.map((h,n)=>{const d=document.createElement('div');d.className='float glass';d.innerHTML=h;world.append(d);const w=d.offsetWidth,side=n===1?1:-1;
+const x=W/2+side*dx-w/2,y=H*(n===2?.6:.36)+(n===1?H*.07:0);d.style.left=Math.max(6,Math.min(W-w-6,x))+'px';d.style.top=y+'px';d.style.animationDelay=-n+'s';
+gsap.from(d,{x:W/2-x-w/2,y:H*.55-y,scale:.1,opacity:0,duration:.8*D,delay:(.25+n*.1)*D,ease:'back.out(1.5)'});return d})}
+let step=3;
+function go(i){if(busy||open)return;sel=i;over=-1;hov.forEach(h=>{gsap.killTweensOf(h);h.h=0});label();floats.forEach(f=>f.remove());
+const to=S.pos+wrap(i-S.pos);gsap.to(S,{pos:to,duration:1*D,ease:'back.out(1.1)',overwrite:true,onUpdate:()=>{const r=Math.round(S.pos);if(r!==step){step=r;tick(.8)}place()},onComplete:elements})}
+function enter(){if(busy||open)return;busy=true;open=true;tick(.6);const z=Z[sel],work=z[7];
+$('#hero').src=z[0]?`img/${z[0]}.webp`:'img/icon.svg';$('#hero').alt=z[2];
+$('#work').innerHTML=`<h1 id="title">${z[2]}</h1><p>${z[4]}</p>`+(work.length?'<div class="grid">'+work.map(([f,c])=>`<figure class="glass">${f.endsWith('mp4')?`<video src="img/${f}" controls playsinline preload="metadata"></video>`:`<img src="img/${f}.webp" alt="${c}" loading="lazy">`}<figcaption>${c} · Deziner Lab’s own brand</figcaption></figure>`).join('')+'</div>':'<div class="empty glass">Work samples coming soon.</div>')+`<a class="ask" target="_blank" rel="noopener" href="https://wa.me/9779804265296?text=${encodeURIComponent('Hello Deziner Lab, I am interested in '+z[1])}">Talk about ${z[1]}</a>`;
+gsap.timeline({onComplete:()=>{busy=false;$('#back').focus()}})
+.to(el[sel],{filter:'brightness(1.3)',duration:.2*D})
+.to(world,{scale:2.2,transformOrigin:'50% 62%',opacity:0,duration:.9*D,ease:'power3.in'},0)
+.set('#show',{visibility:'visible'},.65*D).to('#show',{opacity:1,duration:.45*D},.65*D)
+.from('#hero',{scale:1.6,xPercent:60,duration:.8*D,ease:'power3.out'},.7*D).from('#work',{y:60,opacity:0,duration:.6*D},.85*D)}
+function back(){if(busy||!open)return;busy=true;tick(.6);document.querySelectorAll('video').forEach(v=>v.pause());
+gsap.timeline({onComplete:()=>{busy=false;open=false;gsap.set('#show',{visibility:'hidden'});place();el[sel].focus()}})
+.to('#show',{opacity:0,duration:.45*D}).to(world,{scale:1,opacity:1,duration:.9*D,ease:'power3.out'},.2*D)}
+let drag=null,moved=0,wl=0;
+world.onpointerdown=e=>{if(open)return;drag={x:e.clientX,p:S.pos};moved=0};
+addEventListener('pointermove',e=>{gsap.to('#bg',{x:(e.clientX/innerWidth-.5)*-10,duration:1,overwrite:'auto'});if(!drag)return;moved=Math.abs(e.clientX-drag.x);if(moved<8)return;
+gsap.killTweensOf(S);floats.forEach(f=>f.remove());S.pos=drag.p-(e.clientX-drag.x)/(innerWidth<760?innerWidth*.36:220);const r=Math.round(S.pos);if(r!==step){step=r;tick()}place()});
+addEventListener('pointerup',()=>{if(drag&&moved>8)go(((Math.round(S.pos)%N)+N)%N);drag=null});addEventListener('pointercancel',()=>{if(drag)go(((Math.round(S.pos)%N)+N)%N);drag=null});
+const nb=d=>go((sel+d+N)%N);$('#prev').onclick=()=>nb(-1);$('#next').onclick=()=>nb(1);
+addEventListener('wheel',e=>{if(open||Date.now()-wl<380)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<12)return;wl=Date.now();nb(Math.sign(d))},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'){back();menu(false)}if(open)return;if(e.key==='ArrowRight')nb(1);if(e.key==='ArrowLeft')nb(-1)});
+const menu=v=>{$('#menu').hidden=!v;$('#svc').setAttribute('aria-expanded',v)};
+$('#svc').onclick=()=>menu($('#menu').hidden);$('#view').onclick=$('#work-btn').onclick=()=>{arm();enter()};$('#back').onclick=back;$('#home').onclick=e=>{e.preventDefault();back()};
+$('#sound').onclick=e=>{sound=!sound;e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
+const cv=$('#dust'),cx=cv.getContext('2d'),P=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()*1.6+.4]);
+function size(){cv.width=innerWidth;cv.height=innerHeight;place();label();if(!open)elements()}
+addEventListener('resize',size);size();
+if(!calm)(function f(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,170,80,.55)';P.forEach(p=>{p[1]=(p[1]-.0004*p[2]+1)%1;cx.fillRect(p[0]*cv.width,p[1]*cv.height,p[2],p[2])});requestAnimationFrame(f)})();
+</script></body></html>
